@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KY DESIGN | The Royal Business Standard</title>
+    <!-- Premium Font Integration -->
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #d4af37;
+            --gold-glow: rgba(212, 175, 55, 0.4);
+            --dark: #080808;
+            --surface: #121212;
+            --border: rgba(212, 175, 55, 0.15);
+            --transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* 1. PERFORMANCE: translate3d ensures GPU acceleration for butter-smooth 60fps */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; cursor: none; }
+        body { background: var(--dark); color: white; overflow-x: hidden; scroll-behavior: smooth; }
+
+        /* 2. CUSTOM CURSOR */
+        #cursor { width: 10px; height: 10px; background: var(--gold); border-radius: 50%; position: fixed; pointer-events: none; z-index: 100001; transition: transform 0.1s; }
+        #cursor-follower { width: 40px; height: 40px; border: 1px solid var(--gold); border-radius: 50%; position: fixed; pointer-events: none; z-index: 100000; transition: transform 0.15s ease-out; }
+
+        /* 3. BACKGROUND PARTICLES */
+        #bg-canvas { position: fixed; inset: 0; z-index: -1; }
+
+        /* 4. ENTRANCE: AUTHENTICATION (The "Secure Club" feel) */
+        .auth-overlay { position: fixed; inset: 0; background: black; z-index: 99999; display: flex; align-items: center; justify-content: center; transition: opacity 0.8s ease; }
+        .auth-card { text-align: center; background: #111; padding: 50px; border-radius: 30px; border: 1px solid var(--gold); width: 420px; box-shadow: 0 0 50px rgba(0,0,0,1); }
+        
+        /* 5. NAVIGATION */
+        nav { position: fixed; top: 0; width: 100%; padding: 25px 8%; display: flex; justify-content: space-between; align-items: center; z-index: 1000; backdrop-filter: blur(15px); border-bottom: 1px solid var(--border); }
+        .logo { font-weight: 800; font-size: 1.5rem; letter-spacing: 2px; color: var(--gold); }
+
+        /* 6. HERO & DEPTH: 3D MOUSE-PARALLAX */
+        .hero { height: 100vh; display: flex; align-items: center; justify-content: center; perspective: 1000px; }
+        .hero-inner { transform-style: preserve-3d; text-align: center; will-change: transform; }
+        .hero h1 { font-size: clamp(3.5rem, 10vw, 7.5rem); font-weight: 800; background: linear-gradient(180deg, #fff 40%, var(--gold) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1; }
+
+        /* 7. WHATSAPP ADMIN DASHBOARD */
+        #admin-panel { position: fixed; inset: 0; background: #000; z-index: 999999; display: none; grid-template-columns: 350px 1fr; animation: slideUp 0.5s ease; }
+        .admin-sidebar { background: #111; border-right: 1px solid #222; overflow-y: auto; }
+        .convo-item { padding: 20px; border-bottom: 1px solid #222; cursor: pointer; transition: 0.3s; }
+        .convo-item:hover { background: #1a1a1a; }
+        .convo-item.active { background: #2a3942; border-left: 5px solid var(--gold); }
+        
+        .admin-chat-main { display: flex; flex-direction: column; background: #0b141a; background-image: url('https://githubusercontent.com'); background-blend-mode: overlay; }
+        .admin-chat-header { padding: 15px 30px; background: #202c33; color: var(--gold); font-weight: bold; }
+        .admin-msg-area { flex-grow: 1; padding: 30px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+
+        /* 8. CHAT SYSTEM */
+        #chat-section { padding: 100px 10%; }
+        .chat-container { height: 600px; background: var(--surface); border: 1px solid var(--border); border-radius: 40px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 30px 60px rgba(0,0,0,0.5); }
+        .chat-messages { flex-grow: 1; padding: 30px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
+        .msg { padding: 14px 22px; border-radius: 20px; max-width: 75%; font-size: 0.95rem; animation: msgPop 0.3s ease; }
+        .msg.sent { align-self: flex-end; background: var(--gold); color: black; font-weight: 600; border-bottom-right-radius: 4px; }
+        .msg.received { align-self: flex-start; background: #262626; border-bottom-left-radius: 4px; }
+
+        /* 9. NOTIFICATIONS */
+        #notif-system { position: fixed; top: 25px; right: 25px; background: #1a1a1a; border-left: 5px solid var(--gold); padding: 20px; border-radius: 12px; transform: translate3d(150%, 0, 0); transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 1000000; box-shadow: 0 10px 40px rgba(0,0,0,0.8); }
+        #notif-system.active { transform: translate3d(0, 0, 0); }
+
+        /* BUTTONS & INPUTS */
+        .input-gold { width:100%; padding:15px; background:black; border:1px solid #333; color:white; border-radius:12px; margin-bottom:20px; outline: none; transition: 0.3s; }
+        .input-gold:focus { border-color: var(--gold); box-shadow: 0 0 10px var(--gold-glow); }
+        .btn-gold { padding: 18px 45px; border-radius: 50px; background: var(--gold); color: black; font-weight: 800; border: none; cursor: pointer; transition: 0.4s; }
+        .btn-gold:hover { transform: scale(1.05); box-shadow: 0 0 30px var(--gold); }
+
+        @keyframes msgPop { from { opacity:0; transform: scale(0.9); } to { opacity:1; transform: scale(1); } }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <!-- CURSOR -->
+    <div id="cursor"></div>
+    <div id="cursor-follower"></div>
+    
+    <!-- PARTICLES -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- NOTIFICATION POPUP -->
+    <div id="notif-system">
+        <div style="color: var(--gold); font-size: 0.7rem; letter-spacing: 2px; margin-bottom: 5px;">NEW PROJECT MESSAGE</div>
+        <div id="notif-content" style="font-weight: bold;">Loading...</div>
+    </div>
+
+    <!-- 1. ENTRANCE AUTHENTICATION -->
+    <div id="auth-screen" class="auth-overlay">
+        <div class="auth-card">
+            <div style="color:var(--gold); font-size: 0.7rem; letter-spacing: 4px; margin-bottom: 15px;">KY DESIGN SECURE PORTAL</div>
+            <h2 style="margin-bottom: 30px; font-size: 1.8rem;">Identify Your Identity</h2>
+            <input type="text" id="client-id" class="input-gold" placeholder="Enter Your Name...">
+            <button class="btn-gold" style="width: 100%;" onclick="startLegacy()">AUTHENTICATE</button>
+        </div>
+    </div>
+
+    <!-- 2. WHATSAPP ADMIN DASHBOARD -->
+    <div id="admin-panel">
+        <div class="admin-sidebar">
+            <div style="padding:25px; background:#202c33; color:var(--gold); display:flex; justify-content:space-between; align-items:center;">
+                <span>ACTIVE CLIENTS</span>
+                <span onclick="toggleAdmin()" style="cursor:pointer; font-size: 1.2rem;">✕</span>
+            </div>
+            <div id="admin-user-list">
+                <!-- WhatsApp style contact list -->
+            </div>
+        </div>
+        <div class="admin-chat-main">
+            <div class="admin-chat-header" id="admin-current-target">Select a Client</div>
+            <div id="admin-chat-body" class="admin-msg-area"></div>
+            <div style="padding:20px; background:#202c33; display:flex; gap:15px;">
+                <input type="text" id="admin-reply-input" class="input-gold" style="margin-bottom:0;" placeholder="Type reply as King Designer...">
+                <button class="btn-gold" onclick="sendAdminReply()">REPLY</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN WEBSITE -->
+    <nav>
+        <div class="logo">KY DESIGN.</div>
+        <div style="display:flex; gap:30px; align-items: center;">
+            <a href="javascript:void(0)" onclick="openAdminGate()" style="color:var(--gold); text-decoration:none; font-size:0.7rem; letter-spacing:1px; opacity:0.5;">ADMIN SECURE LOGIN</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-inner" id="parallax-box">
+            <div style="color:var(--gold); font-size: 0.8rem; letter-spacing: 5px; margin-bottom: 20px;">ESTABLISHED MMXXIV</div>
+            <h1>ROYAL <br> <span style="color: white;">DIGITAL</span> STANDARDS</h1>
+            <p style="margin: 30px auto; color: #888; max-width: 500px;">Bespoke interactive architecture designed for high-performance brands and elite industrial leaders.</p>
+            <a href="#chat-section" class="btn-gold" style="text-decoration: none;">START PROJECT</a>
+        </div>
+    </section>
+
+    <!-- LIVE CHAT SYSTEM -->
+    <section id="chat-section">
+        <div style="text-align: center; margin-bottom: 50px;">
+            <h2 style="font-size: 2.5rem; color: var(--gold);">Live Project Console</h2>
+            <p style="color: #666;">Communicate directly with our lead architects.</p>
+        </div>
+        <div class="chat-container">
+            <div class="chat-messages" id="main-chat-flow"></div>
+            <div style="padding:25px; background: #0a0a0a; display:flex; gap:15px; border-top: 1px solid var(--border);">
+                <input type="text" id="client-msg-input" class="input-gold" style="margin-bottom:0;" placeholder="Message King Designer...">
+                <button class="btn-gold" onclick="clientSendMessage()">SEND</button>
+            </div>
+        </div>
+    </section>
+
+    <footer style="padding: 100px 10%; text-align: center; border-top: 1px solid var(--border); color: #444;">
+        &copy; 2024 KY DESIGN GROUP. ALL RIGHTS RESERVED. <br>
+        <span style="font-size: 0.7rem; margin-top: 10px; display: block;">VANILLA JS ENGINE | 3D RENDERED UI</span>
+    </footer>
+
+    <script>
+        /* =========================================
+           1. KING DESIGNER ENGINE (Logic & Data)
+        ========================================= */
+        let currentClient = "";
+        let adminSelectedClient = "";
+
+        // AUTHENTICATION
+        function startLegacy() {
+            const name = document.getElementById('client-id').value;
+            if(!name) return;
+            currentClient = name;
+            document.getElementById('auth-screen').style.opacity = '0';
+            setTimeout(() => document.getElementById('auth-screen').style.display = 'none', 800);
+            renderClientChat();
+        }
+
+        // CHAT LOGIC
+        function clientSendMessage() {
+            const input = document.getElementById('client-msg-input');
+            if(!input.value) return;
+            
+            saveMessage(currentClient, input.value, "Admin");
+            triggerNotif(currentClient, input.value);
+            input.value = "";
+            renderClientChat();
+        }
+
+        function saveMessage(sender, text, receiver) {
+            let db = JSON.parse(localStorage.getItem('ky_global_db') || '[]');
+            db.push({
+                sender, 
+                text, 
+                receiver, 
+                time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+            });
+            localStorage.setItem('ky_global_db', JSON.stringify(db));
+        }
+
+        function renderClientChat() {
+            const flow = document.getElementById('main-chat-flow');
+            let db = JSON.parse(localStorage.getItem('ky_global_db') || '[]');
+            flow.innerHTML = db.filter(m => m.sender === currentClient || m.receiver === currentClient)
+                               .map(m => `<div class="msg ${m.sender === currentClient ? 'sent' : 'received'}">${m.text}</div>`).join('');
+            flow.scrollTop = flow.scrollHeight;
+        }
+
+        // NOTIFICATION SYSTEM
+        function triggerNotif(sender, text) {
+            const toast = document.getElementById('notif-system');
+            document.getElementById('notif-content').innerText = sender + ": " + text;
+            toast.classList.add('active');
+            setTimeout(() => toast.classList.remove('active'), 4000);
+        }
+
+        /* =========================================
+           2. WHATSAPP ADMIN DASHBOARD ENGINE
+        ========================================= */
+        function openAdminGate() {
+            if(prompt("ENTER ROYAL ACCESS KEY:") === "kenaya2010") toggleAdmin();
+        }
+
+        function toggleAdmin() {
+            const panel = document.getElementById('admin-panel');
+            panel.style.display = (panel.style.display === 'grid') ? 'none' : 'grid';
+            if(panel.style.display === 'grid') refreshAdminList();
+        }
+
+        function refreshAdminList() {
+            const list = document.getElementById('admin-user-list');
+            let db = JSON.parse(localStorage.getItem('ky_global_db') || '[]');
+            // Get unique users (excluding Admin)
+            let users = [...new Set(db.map(m => m.sender).filter(s => s !== "Admin"))];
+            
+            list.innerHTML = users.map(user => `
+                <div class="convo-item ${adminSelectedClient === user ? 'active' : ''}" onclick="selectAdminConvo('${user}')">
+                    <div style="font-weight:bold">${user}</div>
+                    <div style="font-size:0.7rem; opacity:0.5">Click to view project chat</div>
+                </div>
+            `).join('');
+        }
+
+        function selectAdminConvo(user) {
+            adminSelectedClient = user;
+            document.getElementById('admin-current-target').innerText = "CHATTING WITH: " + user;
+            refreshAdminList();
+            renderAdminMessages();
+        }
+
+        function renderAdminMessages() {
+            const body = document.getElementById('admin-chat-body');
+            let db = JSON.parse(localStorage.getItem('ky_global_db') || '[]');
+            body.innerHTML = db.filter(m => m.sender === adminSelectedClient || m.receiver === adminSelectedClient)
+                               .map(m => `
+                                    <div style="align-self: ${m.sender === 'Admin' ? 'flex-end' : 'flex-start'}; 
+                                                background: ${m.sender === 'Admin' ? '#005c4b' : '#202c33'}; 
+                                                padding: 12px; border-radius: 10px; max-width: 80%; font-size: 0.9rem;">
+                                        ${m.text}
+                                    </div>
+                               `).join('');
+            body.scrollTop = body.scrollHeight;
+        }
+
+        function sendAdminReply() {
+            const input = document.getElementById('admin-reply-input');
+            if(!input.value || !adminSelectedClient) return;
+            saveMessage("Admin", input.value, adminSelectedClient);
+            input.value = "";
+            renderAdminMessages();
+            renderClientChat(); // Update client view if open in another tab
+        }
+
+        /* =========================================
+           3. VISUAL ENGINE (Cursor, Parallax, BG)
+        ========================================= */
+        const cursor = document.getElementById('cursor');
+        const follower = document.getElementById('cursor-follower');
+        const parallaxBox = document.getElementById('parallax-box');
+
+        let mouseX = 0, mouseY = 0;
+        document.addEventListener('mousemove', e => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            
+            // 3D PARALLAX DEPTH
+            const xRot = (window.innerHeight / 2 - mouseY) / 25;
+            const yRot = (mouseX - window.innerWidth / 2) / 25;
+            parallaxBox.style.transform = `translate3d(0,0,0) rotateX(${xRot}deg) rotateY(${yRot}deg)`;
+        });
+
+        // Butter-smooth frame updates
+        function updateVisuals() {
+            cursor.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
+            follower.style.transform = `translate3d(${mouseX - 15}px, ${mouseY - 15}px, 0)`;
+            requestAnimationFrame(updateVisuals);
+        }
+        requestAnimationFrame(updateVisuals);
+
+        // PARTICLE ENGINE
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        let particles = [];
+        for(let i=0; i<100; i++) particles.push({ x: Math.random()*canvas.width, y: Math.random()*canvas.height, s: Math.random()*1.5, v: Math.random()*0.4 + 0.1 });
+        
+        function drawParticles() {
+            ctx.clearRect(0,0,canvas.width, canvas.height);
+            ctx.fillStyle = 'rgba(212, 175, 55, 0.15)';
+            particles.forEach(p => {
+                p.y -= p.v; if(p.y < 0) p.y = canvas.height;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, Math.PI*2); ctx.fill();
+            });
+            requestAnimationFrame(drawParticles);
+        }
+        drawParticles();
+
+        window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+    </script>
+</body>
+</html>
+MADE BY Ky.
